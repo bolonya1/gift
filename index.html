@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>gift.exe</title>
+<style>
+:root{--bg:#0c0f0c;--fg:#33ff66;--dim:#1f9940;--wh:#d8ffe2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--fg);font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;font-size:15px;line-height:1.55;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+.l{white-space:pre-wrap;word-break:break-word;margin:0 0 6px}
+.cmd{color:var(--wh)}
+.dim{color:var(--dim)}
+.out{color:var(--wh);margin:10px 0 14px}
+.task{margin:16px 0;border-left:2px solid var(--dim);padding-left:12px}
+.task pre{margin:6px 0;color:var(--wh);font:inherit;white-space:pre-wrap}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.row span{color:var(--wh)}
+input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--dim);color:var(--wh);font:inherit;font-size:16px;padding:6px 2px;outline:none;caret-color:var(--fg);border-radius:0}
+button{background:transparent;color:var(--fg);border:1px solid var(--fg);font:inherit;padding:8px 14px;margin:10px 8px 0 0;cursor:pointer;border-radius:0}
+button.g{border-color:var(--dim);color:var(--dim)}
+.msg{color:#ff6b6b;min-height:20px;margin-top:6px}
+.hide{display:none}
+.cur::after{content:"█";animation:b 1s steps(1) infinite;margin-left:2px}
+@keyframes b{50%{opacity:0}}
+.em{position:relative;height:96px;margin:18px 0 6px;animation:fi 1.2s both}
+.e{font-size:36px;display:flex;gap:14px}
+.e span{display:inline-block;animation:bob 1.3s ease-in-out infinite}
+.e span:nth-child(2){animation-delay:.35s}
+@keyframes bob{50%{transform:translateY(-9px) scale(1.15)}}
+.hr{position:absolute;bottom:0;font-style:normal;font-size:16px;color:#ff6b9d;opacity:0;animation:rise 3.2s ease-in infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px)}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<main>
+<div id="log"></div>
+<div id="quiz"></div>
+</main>
+<script>
+var Q=[
+{q:"Переведи двоичное число в десятичную систему:",c:"1101₂ = ?",a:"13",h:"8 + 4 + 0 + 1",o:"Я набросал это на коленке, не суди строго…"},
+{q:"Чему будет равно s после выполнения кода?",c:"s = 0\nfor i in range(1, 5):\n    s = s + i",a:"10",h:"range(1, 5) — это 1, 2, 3, 4",o:"Но хоть так мы сможем поучиться вместе…"},
+{q:"Сколько существует пар (A, B), при которых выражение ложно?",c:"A ИЛИ B",a:"1",h:"ИЛИ ложно, только когда ложны оба",o:"Так что не отлынивай от учёбы"}
+];
+var i=0,fails=0,busy=false,lg=document.getElementById("log"),qz=document.getElementById("quiz");
+function typeLine(text,cls,speed,done){
+ var p=document.createElement("div");p.className="l "+cls+" cur";lg.appendChild(p);
+ var n=0;(function s(){
+  if(n<text.length){p.textContent=text.slice(0,++n);setTimeout(s,speed+Math.random()*speed)}
+  else{p.classList.remove("cur");if(done)done()}
+ })();
+}
+function start(){
+ setTimeout(function(){typeLine("Реши все — программа выведет результат.","out",35,function(){setTimeout(show,500)})},400);
+}
+function show(){
+ if(i>=Q.length){qz.innerHTML="";finale();return}
+ var x=Q[i];fails=0;
+ qz.innerHTML="<div class=\"task\"><div class=\"l dim\">// задача "+(i+1)+" из "+Q.length+"</div><div class=\"l cmd\">"+x.q+"</div><pre>"+x.c+"</pre><div class=\"row\"><span>&gt;</span><input id=\"in\" inputmode=\"numeric\" autocomplete=\"off\" placeholder=\"ответ\"></div><div class=\"msg\" id=\"m\"></div><button id=\"ok\">Проверить</button><button class=\"g hide\" id=\"hb\">Подсказка</button></div>";
+ document.getElementById("ok").onclick=check;
+ document.getElementById("in").onkeydown=function(e){if(e.key==="Enter")check()};
+ document.getElementById("hb").onclick=function(){var m=document.getElementById("m");m.style.color="#d8ffe2";m.textContent="// "+x.h};
+}
+function finale(){
+ var em=document.createElement("div");em.className="em";
+ em.innerHTML="<div class=\"e\"><span>😘</span><span>♥️</span></div><i class=\"hr\" style=\"left:14%;animation-delay:0s\">♥</i><i class=\"hr\" style=\"left:34%;animation-delay:1s\">♥</i><i class=\"hr\" style=\"left:56%;animation-delay:.5s\">♥</i><i class=\"hr\" style=\"left:76%;animation-delay:1.6s\">♥</i>";
+ lg.appendChild(em);
+ setTimeout(function(){
+  qz.innerHTML="<button id=\"ex\">return 0;</button>";
+  document.getElementById("ex").onclick=function(){
+   qz.innerHTML="";lg.style.transition="opacity 1.5s";lg.style.opacity=0;
+   setTimeout(function(){
+    lg.innerHTML="";lg.style.opacity=1;
+    typeLine("Программа завершена. Спасибо, что дошла до конца ♥","out",55,function(){var c=document.createElement("div");c.className="l cur";lg.appendChild(c)});
+   },1600);
+  };
+ },1200);
+}
+function check(){
+ if(busy)return;
+ var v=document.getElementById("in").value.trim(),m=document.getElementById("m");
+ if(v===Q[i].a){
+  busy=true;qz.innerHTML="";
+  typeLine("> "+Q[i].o,"out",55,function(){busy=false;i++;setTimeout(show,500)});
+ }else{
+  fails++;m.style.color="#ff6b6b";m.textContent="// ошибка. попробуй ещё";
+  if(fails>=2)document.getElementById("hb").classList.remove("hide");
+ }
+}
+start();
+</script>
+</body>
+</html>
